@@ -1,5 +1,5 @@
 export type Difficulty = "easy" | "medium" | "hard";
-export type Word = { word: string; sentence: string; difficulty: Difficulty };
+export type Word = { word: string; sentence?: string; difficulty?: Difficulty };
 export type Week = { week: number; theme: string; words: Word[] };
 
 export const weeks: Week[] = [
@@ -39,7 +39,7 @@ export const currentWeekNumber = weeks[CURRENT_INDEX].week;
 export const getCurrentWeek = (): Week => weeks[CURRENT_INDEX];
 export const getWeek = (n: number): Week => weeks.find((w) => w.week === n) ?? weeks[CURRENT_INDEX];
 
-export type DictationSentence = { text: string; focus: string };
+export type DictationSentence = { text: string; focus?: string };
 
 const DICTATION: Record<number, DictationSentence[]> = {
   12: [

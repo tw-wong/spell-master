@@ -5,11 +5,13 @@ import { Logo } from "@/components/Logo";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { useSession } from "@/state/SessionContext";
+import { hasDictation } from "@/data/words";
 import { theme } from "@/theme/tokens";
 
 export function WelcomeScreen() {
   const router = useRouter();
   const { week } = useSession();
+  const startTarget = week.words.length > 0 ? "/practice" : hasDictation(week.week) ? "/dictation" : "/practice";
   return (
     <Screen style={{ paddingHorizontal: 28, paddingBottom: 30 }}>
       <View style={styles.hero}>
@@ -22,7 +24,7 @@ export function WelcomeScreen() {
         </View>
       </View>
       <View style={{ gap: 12 }}>
-        <Button variant="primary" size="lg" fullWidth onPress={() => router.push("/practice")}
+        <Button variant="primary" size="lg" fullWidth onPress={() => router.push(startTarget)}
           iconRight={<Icon name="arrow-right" size={24} color="#fff" />}>
           Let's practise!
         </Button>

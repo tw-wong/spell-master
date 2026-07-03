@@ -16,6 +16,8 @@ export function HomeScreen() {
   const router = useRouter();
   const { week, statuses } = useSession();
   const { correct, total } = scoreWeek(statuses);
+  const hasWords = week.words.length > 0;
+  const dict = hasDictation(week.week);
 
   return (
     <Screen style={{ paddingHorizontal: 24, paddingBottom: 28, paddingTop: 8 }}>
@@ -34,20 +36,20 @@ export function HomeScreen() {
           </Pressable>
         </View>
         <Text style={styles.theme}>{week.theme}</Text>
-        <View style={styles.progressRow}>
-          <Text style={styles.learned}>{correct}/{total} learned</Text>
-          <View style={{ flex: 1 }}>
-            <ProgressBar value={correct} max={total} tone="gold" height={10} />
+        {hasWords && (
+          <View style={styles.progressRow}>
+            <Text style={styles.learned}>{correct}/{total} learned</Text>
+            <View style={{ flex: 1 }}>
+              <ProgressBar value={correct} max={total} tone="gold" height={10} />
+            </View>
           </View>
-        </View>
+        )}
       </Card>
 
-      {hasDictation(week.week) && (
+      {hasWords && dict && (
         <Pressable onPress={() => router.push("/dictation")}>
           <Card tone="paper" elevation="sm" style={styles.dictCard}>
-            <View style={styles.dictIcon}>
-              <Icon name="ear" size={22} color={theme.color.brand} />
-            </View>
+            <View style={styles.dictIcon}><Icon name="ear" size={22} color={theme.color.brand} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.dictTitle}>Dictation</Text>
               <Text style={styles.dictSub}>{dictationCount(week.week)} sentence{dictationCount(week.week) === 1 ? "" : "s"}</Text>
@@ -60,14 +62,27 @@ export function HomeScreen() {
       <View style={{ flex: 1 }} />
 
       <View style={{ gap: 14 }}>
-        <Button variant="primary" size="lg" fullWidth onPress={() => router.push("/practice")}
-          icon={<Icon name="volume-2" size={26} color="#fff" />}>
-          Practise words
-        </Button>
-        <Button variant="success" size="lg" fullWidth onPress={() => router.push("/test")}
-          icon={<Icon name="pencil" size={24} color="#fff" />}>
-          Take the test
-        </Button>
+        {hasWords && (
+          <>
+            <Button variant="primary" size="lg" fullWidth onPress={() => router.push("/practice")}
+              icon={<Icon name="volume-2" size={26} color="#fff" />}>
+              Practise words
+            </Button>
+            <Button variant="success" size="lg" fullWidth onPress={() => router.push("/test")}
+              icon={<Icon name="pencil" size={24} color="#fff" />}>
+              Take the test
+            </Button>
+          </>
+        )}
+        {!hasWords && dict && (
+          <Button variant="primary" size="lg" fullWidth onPress={() => router.push("/dictation")}
+            icon={<Icon name="ear" size={24} color="#fff" />}>
+            Start dictation
+          </Button>
+        )}
+        {!hasWords && !dict && (
+          <Text style={styles.empty}>No words this week.</Text>
+        )}
       </View>
     </Screen>
   );
@@ -90,4 +105,5 @@ const styles = StyleSheet.create({
   dictIcon: { width: 44, height: 44, borderRadius: theme.radius.md, backgroundColor: theme.color.brandTint, alignItems: "center", justifyContent: "center" },
   dictTitle: { fontFamily: theme.font.display.semibold, fontSize: 18, color: theme.color.textStrong },
   dictSub: { fontFamily: theme.font.body.bold, fontSize: 13, color: theme.color.textMuted, marginTop: 2 },
+  empty: { fontFamily: theme.font.body.bold, fontSize: 15, color: theme.color.textMuted, textAlign: "center" },
 });

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "year": 2,
+  "startDate": "2026-01-05",
+  "weeks": [
+    { "week": 1, "words": [
+      { "text": "Thursday" },
+      { "text": "Monday" },
+      { "text": "Wednesday" },
+      { "text": "Friday" },
+      { "text": "Sunday" }
+    ] },
+    { "week": 2, "words": [
+      { "text": "Tuesday" },
+      { "text": "weekend" },
+      { "text": "Saturday" },
+      { "text": "weekdays" },
+      { "text": "free time" }
+    ] },
+    { "week": 3, "words": [
+      { "text": "football" },
+      { "text": "watch television" },
+      { "text": "hide-and-seek" },
+      { "text": "computer games" },
+      { "text": "play piano" }
+    ] },
+    { "week": 4, "words": [
+      { "text": "lake" },
+      { "text": "have fun" },
+      { "text": "an idea" },
+      { "text": "watch out" },
+      { "text": "keep fit" }
+    ] },
+    { "week": 5, "words": [
+      { "text": "play football" },
+      { "text": "go swimming" },
+      { "text": "ride a bike" },
+      { "text": "watch TV" },
+      { "text": "play games" }
+    ] },
+    { "week": 6, "words": [
+      { "text": "healthy" },
+      { "text": "unhealthy" },
+      { "text": "sleep" },
+      { "text": "perfect" },
+      { "text": "do sport" }
+    ] },
+    { "week": 7, "words": [
+      { "text": "bathroom" },
+      { "text": "living room" },
+      { "text": "hall" },
+      { "text": "kitchen" },
+      { "text": "house" }
+    ] },
+    { "week": 8, "words": [
+      { "text": "stairs" },
+      { "text": "dining room" },
+      { "text": "bedroom" },
+      { "text": "window" },
+      { "text": "cellar" }
+    ] },
+    { "week": 9, "words": [
+      { "text": "ocean" },
+      { "text": "habitats" },
+      { "text": "jungle" },
+      { "text": "mountain" },
+      { "text": "desert" }
+    ] },
+    { "week": 10, "words": [
+      { "text": "polar region" },
+      { "text": "snow" },
+      { "text": "sand" },
+      { "text": "coral" },
+      { "text": "rocks" }
+    ] },
+    { "week": 11, "words": [
+      { "text": "goat" },
+      { "text": "penguin" },
+      { "text": "polar bear" },
+      { "text": "shark" },
+      { "text": "parrot" }
+    ] },
+    { "week": 12, "words": [
+      { "text": "jellyfish" },
+      { "text": "tiger" },
+      { "text": "camel" },
+      { "text": "animal" },
+      { "text": "whale" }
+    ] },
+    { "week": 13, "words": [
+      { "text": "skirt" },
+      { "text": "socks" },
+      { "text": "T-shirt" },
+      { "text": "clothes" },
+      { "text": "sweater" }
+    ] },
+    { "week": 14, "words": [
+      { "text": "jeans" },
+      { "text": "shorts" },
+      { "text": "cap" },
+      { "text": "jacket" },
+      { "text": "trainers" }
+    ] },
+    { "week": 15, "words": [
+      { "text": "shoes" },
+      { "text": "helmet" },
+      { "text": "hat" },
+      { "text": "trousers" },
+      { "text": "dress" }
+    ] },
+    { "week": 16, "words": [
+      { "text": "cotton" },
+      { "text": "leather" },
+      { "text": "wool" },
+      { "text": "materials" },
+      { "text": "strong" }
+    ] },
+    { "week": 17, "words": [
+      { "text": "head" },
+      { "text": "knee" },
+      { "text": "fingers" },
+      { "text": "hand" },
+      { "text": "robot" }
+    ] },
+    { "week": 18, "dictation": [
+      { "text": "On Tuesday, I go swimming." }
+    ] },
+    { "week": 19, "words": [
+      { "text": "arm" },
+      { "text": "leg" },
+      { "text": "toes" },
+      { "text": "body" },
+      { "text": "foot" }
+    ] },
+    { "week": 20, "dictation": [
+      { "text": "My brother plays computer games on Sundays." }
+    ] },
+    { "week": 21, "words": [
+      { "text": "eat ice cream" },
+      { "text": "catch a fish" },
+      { "text": "take a photo" },
+      { "text": "look for shells" },
+      { "text": "paint a picture" }
+    ] },
+    { "week": 22, "dictation": [
+      { "text": "I am having lunch in the dining room." }
+    ] },
+    { "week": 23, "words": [
+      { "text": "listen to music" },
+      { "text": "make a sandcastle" },
+      { "text": "at the beach" },
+      { "text": "play in the sun" },
+      { "text": "read a book" }
+    ] },
+    { "week": 24, "dictation": [
+      { "text": "The monster has eight arms and five legs." }
+    ] },
+    { "week": 25, "words": [
+      { "text": "weather" },
+      { "text": "raining" },
+      { "text": "hot" },
+      { "text": "cold" },
+      { "text": "sunny" }
+    ] },
+    { "week": 26, "dictation": [
+      { "text": "There's a spider in the kitchen." }
+    ] },
+    { "week": 27, "words": [
+      { "text": "stormy" },
+      { "text": "snowing" },
+      { "text": "cool" },
+      { "text": "windy" },
+      { "text": "cloudy" }
+    ] },
+    { "week": 28, "dictation": [
+      { "text": "I am wearing a yellow T-shirt and blue jeans." }
+    ] },
+    { "week": 29, "dictation": [
+      { "text": "Cotton is cool." },
+      { "text": "It's hot and sunny." }
+    ] },
+    { "week": 30, "dictation": [
+      { "text": "Amy is wearing a white cap and black trainers." }
+    ] },
+    { "week": 31, "dictation": [
+      { "text": "I can touch my toes." },
+      { "text": "He can jump up high." }
+    ] },
+    { "week": 32, "dictation": [
+      { "text": "The shell is on the sandcastle." }
+    ] },
+    { "week": 33, "dictation": [
+      { "text": "The kite is in the yellow toy box." }
+    ] },
+    { "week": 34, "dictation": [
+      { "text": "We are eating ice cream at the beach." }
+    ] },
+    { "week": 35, "dictation": [
+      { "text": "There are three tigers in the jungle." }
+    ] },
+    { "week": 36, "dictation": [
+      { "text": "I play with my toys two hours a week." }
+    ] },
+    { "week": 37, "dictation": [
+      { "text": "My mother is reading a book under the tree." }
+    ] }
+  ]
+}

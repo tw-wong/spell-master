@@ -29,12 +29,14 @@ export function PracticeScreen() {
           <Icon name="volume-2" size={52} color="#fff" />
         </IconButton>
         <Text style={styles.word}>{item.word}</Text>
-        <Card tone="tint" pad="md" elevation="none" style={styles.sentence}>
-          <Pressable onPress={() => speak(item.sentence)} accessibilityLabel="Hear the sentence" style={styles.playBtn}>
-            <Icon name="play" size={20} color={theme.color.brand} />
-          </Pressable>
-          <Text style={styles.sentenceText}>{item.sentence}</Text>
-        </Card>
+        {item.sentence ? (
+          <Card tone="tint" pad="md" elevation="none" style={styles.sentence}>
+            <Pressable onPress={() => speak(item.sentence!)} accessibilityLabel="Hear the sentence" style={styles.playBtn}>
+              <Icon name="play" size={20} color={theme.color.brand} />
+            </Pressable>
+            <Text style={styles.sentenceText}>{item.sentence}</Text>
+          </Card>
+        ) : null}
       </View>
 
       <View style={styles.nav}>

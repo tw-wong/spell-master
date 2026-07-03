@@ -50,8 +50,10 @@ export function WeekPicker() {
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.weekTheme} numberOfLines={1}>{w.theme}</Text>
                   <View style={styles.chipRow}>
-                    <Chip bg={theme.color.tint} fg={theme.color.brandLedge}
-                      icon={<Icon name="pencil" size={14} color={theme.color.brand} />} label={String(w.words.length)} />
+                    {w.words.length > 0 && (
+                      <Chip bg={theme.color.tint} fg={theme.color.brandLedge}
+                        icon={<Icon name="pencil" size={14} color={theme.color.brand} />} label={String(w.words.length)} />
+                    )}
                     {hasDictation(w.week) && (
                       <Chip bg={theme.color.infoTint} fg={theme.color.info}
                         icon={<Icon name="ear" size={14} color={theme.color.info} />} label={String(dictationCount(w.week))} />

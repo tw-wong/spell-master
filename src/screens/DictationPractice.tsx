@@ -60,10 +60,12 @@ export function DictationPractice() {
           </Pressable>
         </View>
 
-        <View style={styles.focus}>
-          <Icon name="lightbulb" size={18} color={theme.color.accentLedge} />
-          <Text style={styles.focusText}>{item.focus}</Text>
-        </View>
+        {item.focus ? (
+          <View style={styles.focus}>
+            <Icon name="lightbulb" size={18} color={theme.color.accentLedge} />
+            <Text style={styles.focusText}>{item.focus}</Text>
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.nav}>

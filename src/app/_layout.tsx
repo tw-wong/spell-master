@@ -5,6 +5,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { fontMap } from "@/theme/fonts";
+import { DataProvider } from "@/state/DataProvider";
 import { SessionProvider } from "@/state/SessionContext";
 import { theme } from "@/theme/tokens";
 
@@ -19,16 +20,18 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <SessionProvider>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.color.bg },
-            animation: "fade",
-          }}
-        />
-      </SessionProvider>
+      <StatusBar style="dark" />
+      <DataProvider>
+        <SessionProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: theme.color.bg },
+              animation: "fade",
+            }}
+          />
+        </SessionProvider>
+      </DataProvider>
     </SafeAreaProvider>
   );
 }

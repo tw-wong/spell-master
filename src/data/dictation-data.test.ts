@@ -1,18 +1,27 @@
-import { getDictation, hasDictation, dictationCount } from "./words";
+import { setSpellingData, getDictation, hasDictation, dictationCount } from "./words";
+import type { RawSpellingData } from "@/lib/dataSource";
 
-test("week 12 has 3 dictation sentences with focus notes", () => {
-  expect(dictationCount(12)).toBe(3);
-  expect(getDictation(12)[0].text).toBe("On Thursday, I go swimming.");
-  expect(getDictation(12)[0].focus).toMatch(/capital/i);
+const SAMPLE: RawSpellingData = { version: 1, weeks: [
+  { week: 10, words: [{ text: "through" }] },
+  { week: 11, words: [{ text: "knight" }], dictation: [{ text: "The knight climbed the hill." }, { text: "Please listen." }] },
+  { week: 18, dictation: [{ text: "On Tuesday, I go swimming." }] },
+] };
+
+beforeEach(() => setSpellingData(SAMPLE));
+
+test("dictationCount reflects the data", () => {
+  expect(dictationCount(11)).toBe(2);
+  expect(dictationCount(18)).toBe(1);
+  expect(dictationCount(10)).toBe(0);
 });
 
-test("hasDictation is true for weeks 11 & 12, false for 10 & 13", () => {
-  expect(hasDictation(12)).toBe(true);
+test("hasDictation true only when the week has sentences", () => {
   expect(hasDictation(11)).toBe(true);
+  expect(hasDictation(18)).toBe(true);
   expect(hasDictation(10)).toBe(false);
-  expect(hasDictation(13)).toBe(false);
 });
 
-test("getDictation falls back to week 12 for an unknown week", () => {
-  expect(getDictation(99)).toEqual(getDictation(12));
+test("getDictation returns the sentences, empty when none", () => {
+  expect(getDictation(18)[0].text).toBe("On Tuesday, I go swimming.");
+  expect(getDictation(10)).toEqual([]);
 });

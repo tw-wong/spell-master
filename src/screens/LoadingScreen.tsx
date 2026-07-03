@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Text, View, StyleSheet } from "react-native";
+import { AccessibilityInfo, Animated, DimensionValue, Easing, Text, View, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Logo } from "@/components/Logo";
 import { Icon } from "@/components/Icon";
@@ -49,11 +49,14 @@ function Ring({ reduceMotion }: { reduceMotion: boolean }) {
   const float = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (reduceMotion) return;
-    Animated.loop(Animated.timing(spin, { toValue: 1, duration: 900, easing: Easing.linear, useNativeDriver: true })).start();
-    Animated.loop(Animated.sequence([
+    const spinLoop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 900, easing: Easing.linear, useNativeDriver: true }));
+    const floatLoop = Animated.loop(Animated.sequence([
       Animated.timing(float, { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
       Animated.timing(float, { toValue: 0, duration: 1200, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ])).start();
+    ]));
+    spinLoop.start();
+    floatLoop.start();
+    return () => { spinLoop.stop(); floatLoop.stop(); };
   }, [reduceMotion, spin, float]);
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
   const translateY = float.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
@@ -93,13 +96,15 @@ function SkeletonCard({ reduceMotion }: { reduceMotion: boolean }) {
   const pulse = useRef(new Animated.Value(0.5)).current;
   useEffect(() => {
     if (reduceMotion) return;
-    Animated.loop(Animated.sequence([
+    const pulseLoop = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 0.5, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ])).start();
+    ]));
+    pulseLoop.start();
+    return () => pulseLoop.stop();
   }, [reduceMotion, pulse]);
-  const Bar = ({ w, h, r = 8 }: { w: number | string; h: number; r?: number }) => (
-    <Animated.View style={{ width: w as any, height: h, borderRadius: r, backgroundColor: theme.color.sunken, opacity: pulse }} />
+  const Bar = ({ w, h, r = 8 }: { w: DimensionValue; h: number; r?: number }) => (
+    <Animated.View style={{ width: w, height: h, borderRadius: r, backgroundColor: theme.color.sunken, opacity: pulse }} />
   );
   return (
     <View style={styles.skel}>

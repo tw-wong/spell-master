@@ -32,7 +32,7 @@ export function WelcomeScreen() {
           Choose a different week
         </Button>
       </View>
-      <Text style={styles.foot}>For grown-ups: works offline · no account needed</Text>
+      <Text style={styles.foot}>For grown-ups: no account needed</Text>
     </Screen>
   );
 }

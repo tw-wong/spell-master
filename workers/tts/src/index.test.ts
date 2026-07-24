@@ -86,6 +86,17 @@ describe("worker fetch", () => {
     expect(errorSpy).toHaveBeenCalled();
   });
 
+  it("handles a raw Uint8Array model result as audio/mpeg", async () => {
+    const rawBytes = new Uint8Array([0x00, 0x7f, 0x80, 0xff]);
+    const res = await worker.fetch(
+      req("/tts?text=Thursday"),
+      envWith(async () => rawBytes),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("audio/mpeg");
+    expect(Array.from(new Uint8Array(await res.arrayBuffer()))).toEqual([0x00, 0x7f, 0x80, 0xff]);
+  });
+
   it("returns 502 when the model result has no audio", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await worker.fetch(

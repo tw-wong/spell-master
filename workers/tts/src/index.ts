@@ -1,4 +1,4 @@
-import { validateParams, decodeBase64Audio } from "./tts";
+import { validateParams, toAudioBytes } from "./tts";
 
 export interface Env {
   AI: Ai;
@@ -28,17 +28,18 @@ export default {
     if (!params.ok) return jsonError(400, params.error);
 
     try {
-      const result = (await env.AI.run(MODEL, {
+      const result = await env.AI.run(MODEL, {
         prompt: params.text,
         lang: params.lang,
-      })) as { audio?: string };
+      });
 
-      if (!result || typeof result.audio !== "string") {
+      const audio = toAudioBytes(result);
+      if (!audio) {
         console.error("TTS model returned no audio", result);
         return jsonError(502, "TTS generation failed");
       }
 
-      return new Response(decodeBase64Audio(result.audio), {
+      return new Response(audio, {
         headers: { "Content-Type": "audio/mpeg" },
       });
     } catch (err) {

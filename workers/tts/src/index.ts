@@ -1,16 +1,47 @@
+import { validateParams, decodeBase64Audio } from "./tts";
+
 export interface Env {
   AI: Ai;
 }
 
+const MODEL = "@cf/myshell-ai/melotts";
+
+function jsonError(status: number, error: string): Response {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (request.method !== "GET") return jsonError(405, "Method not allowed");
+
     const url = new URL(request.url);
-    const text = url.searchParams.get("text") ?? "On Thursday, I go swimming.";
-    const result = (await env.AI.run("@cf/myshell-ai/melotts", {
-      prompt: text,
-      lang: "en",
-    })) as { audio: string };
-    const bytes = Uint8Array.from(atob(result.audio), (c) => c.charCodeAt(0));
-    return new Response(bytes, { headers: { "Content-Type": "audio/mpeg" } });
+
+    if (url.pathname === "/health") {
+      return new Response("ok", { headers: { "Content-Type": "text/plain" } });
+    }
+    if (url.pathname !== "/tts") return jsonError(404, "Not found");
+
+    const params = validateParams(url.searchParams.get("text"), url.searchParams.get("lang"));
+    if (!params.ok) return jsonError(400, params.error);
+
+    try {
+      const result = (await env.AI.run(MODEL, {
+        prompt: params.text,
+        lang: params.lang,
+      })) as { audio?: string };
+
+      if (!result || typeof result.audio !== "string") {
+        return jsonError(502, "TTS generation failed");
+      }
+
+      return new Response(decodeBase64Audio(result.audio), {
+        headers: { "Content-Type": "audio/mpeg" },
+      });
+    } catch {
+      return jsonError(502, "TTS generation failed");
+    }
   },
 };

@@ -34,13 +34,15 @@ export default {
       })) as { audio?: string };
 
       if (!result || typeof result.audio !== "string") {
+        console.error("TTS model returned no audio", result);
         return jsonError(502, "TTS generation failed");
       }
 
       return new Response(decodeBase64Audio(result.audio), {
         headers: { "Content-Type": "audio/mpeg" },
       });
-    } catch {
+    } catch (err) {
+      console.error("TTS model invocation failed", err);
       return jsonError(502, "TTS generation failed");
     }
   },

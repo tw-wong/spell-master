@@ -39,8 +39,9 @@ export default {
         return jsonError(502, "TTS generation failed");
       }
 
+      // melotts returns WAV (RIFF/PCM) audio, not MP3.
       return new Response(audio, {
-        headers: { "Content-Type": "audio/mpeg" },
+        headers: { "Content-Type": "audio/wav" },
       });
     } catch (err) {
       console.error("TTS model invocation failed", err);

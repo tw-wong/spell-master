@@ -8,7 +8,7 @@ dictation sentences.
 
 | Route | Response |
 | --- | --- |
-| `GET /tts?text=<text>&lang=en` | `200` `audio/mpeg` — MP3 bytes |
+| `GET /tts?text=<text>&lang=en` | `200` `audio/wav` — WAV bytes |
 | `GET /health` | `200` `ok` |
 
 - `text` — required, trimmed, 1–200 characters.
@@ -33,8 +33,8 @@ Workers AI bindings run on Cloudflare, **not** locally — you must use `--remot
 
 ```bash
 npm run dev             # wrangler dev --remote
-curl "http://localhost:8787/tts?text=Thursday&lang=en" --output sample.mp3
-open sample.mp3
+curl "http://localhost:8787/tts?text=Thursday&lang=en" --output sample.wav
+open sample.wav
 ```
 
 ## Deploy
@@ -47,8 +47,8 @@ Then verify the deployed Worker (replace `<worker-url>` with the URL wrangler pr
 
 ```bash
 curl "<worker-url>/health"
-curl "<worker-url>/tts?text=Thursday&lang=en" --output test.mp3
-open test.mp3
+curl "<worker-url>/tts?text=Thursday&lang=en" --output test.wav
+open test.wav
 ```
 
 ## Tests
@@ -60,6 +60,8 @@ npm run typecheck
 
 ## Notes
 
+- The endpoint returns `audio/wav` (16-bit PCM WAV), because that is what
+  `melotts` produces — not MP3. The mobile client must play it as WAV.
 - Changing the voice/model means changing `MODEL` and its input params in
   `src/index.ts`; the HTTP contract is unaffected.
 - This Worker is a standalone package: it has its own `package.json` and

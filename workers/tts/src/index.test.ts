@@ -53,10 +53,10 @@ describe("worker fetch", () => {
     expect(res.status).toBe(400);
   });
 
-  it("happy path returns audio/mpeg with the decoded bytes", async () => {
+  it("happy path returns audio/wav with the decoded bytes", async () => {
     const res = await worker.fetch(req("/tts?text=Thursday"), okEnv());
     expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toBe("audio/mpeg");
+    expect(res.headers.get("Content-Type")).toBe("audio/wav");
     expect(new TextDecoder().decode(await res.arrayBuffer())).toBe("ID3-fake-mp3");
   });
 
@@ -86,14 +86,14 @@ describe("worker fetch", () => {
     expect(errorSpy).toHaveBeenCalled();
   });
 
-  it("handles a raw Uint8Array model result as audio/mpeg", async () => {
+  it("handles a raw Uint8Array model result as audio/wav", async () => {
     const rawBytes = new Uint8Array([0x00, 0x7f, 0x80, 0xff]);
     const res = await worker.fetch(
       req("/tts?text=Thursday"),
       envWith(async () => rawBytes),
     );
     expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toBe("audio/mpeg");
+    expect(res.headers.get("Content-Type")).toBe("audio/wav");
     expect(Array.from(new Uint8Array(await res.arrayBuffer()))).toEqual([0x00, 0x7f, 0x80, 0xff]);
   });
 

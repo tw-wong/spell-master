@@ -6,6 +6,11 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Response
 
 MAX_TEXT_LENGTH = 200
 
+# Short words play back too fast for a young speller to follow, so slow them
+# slightly. Length is measured in characters (each Han character counts as one).
+SHORT_TEXT_MAX_LEN = 2
+SHORT_TEXT_SPEED = 0.85
+
 
 # --- validation (pure) ---
 
@@ -19,6 +24,10 @@ def validate_text(text: str) -> str:
             detail=f"text must be {MAX_TEXT_LENGTH} characters or fewer",
         )
     return cleaned
+
+
+def synthesis_speed(text: str) -> float:
+    return SHORT_TEXT_SPEED if len(text) <= SHORT_TEXT_MAX_LEN else 1.0
 
 
 # --- synthesizer (lazy singleton; the real model is built only in production) ---
@@ -35,7 +44,9 @@ class MeloSynthesizer:
         self.sampling_rate = self._model.hps.data.sampling_rate
 
     def synthesize(self, text: str):
-        audio = self._model.tts_to_file(text, self._speaker_id, output_path=None)
+        audio = self._model.tts_to_file(
+            text, self._speaker_id, output_path=None, speed=synthesis_speed(text)
+        )
         return audio, self.sampling_rate
 
 

@@ -55,6 +55,8 @@ pytest
 ## Notes
 
 - Returns `audio/wav` (PCM WAV) from MeloTTS.
+- Very short inputs (≤ 2 characters) are synthesized at 0.85× speed — short words
+  otherwise play back too fast for a young speller to follow.
 - MeloTTS is pinned to a commit SHA in `requirements.txt` for reproducible builds.
 - `app.py` lazy-imports MeloTTS and loads the model only at container startup, so the
   unit tests run without it.

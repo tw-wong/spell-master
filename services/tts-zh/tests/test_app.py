@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 import app as app_module
-from app import app, get_synthesizer, validate_text
+from app import MeloSynthesizer, app, get_synthesizer, synthesis_speed, validate_text
 
 
 class FakeSynth:
@@ -52,6 +52,39 @@ def test_validate_rejects_over_limit():
     with pytest.raises(HTTPException) as e:
         validate_text("a" * 201)
     assert e.value.status_code == 400
+
+
+# --- synthesis_speed (pure) ---
+
+def test_synthesis_speed_slows_short_words():
+    assert synthesis_speed("猫") == 0.85       # 1 char
+    assert synthesis_speed("你好") == 0.85      # 2 chars
+
+
+def test_synthesis_speed_normal_for_longer():
+    assert synthesis_speed("上学去") == 1.0        # 3 chars
+    assert synthesis_speed("吃午餐上学去") == 1.0    # 6 chars
+
+
+def test_synthesize_passes_speed_through():
+    # Verify MeloSynthesizer.synthesize forwards the computed speed to the model,
+    # without loading the real model (bypass __init__).
+    synth = MeloSynthesizer.__new__(MeloSynthesizer)
+    seen = {}
+
+    class FakeModel:
+        def tts_to_file(self, text, speaker_id, output_path=None, speed=1.0):
+            seen["speed"] = speed
+            return np.zeros(10, dtype=np.float32)
+
+    synth._model = FakeModel()
+    synth._speaker_id = 0
+    synth.sampling_rate = 22050
+
+    synth.synthesize("猫")          # short -> slowed
+    assert seen["speed"] == 0.85
+    synth.synthesize("上学去")       # longer -> normal
+    assert seen["speed"] == 1.0
 
 
 # --- routes ---

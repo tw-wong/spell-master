@@ -34,17 +34,3 @@ export function buildSynthesisRequest(text: string, lang: string) {
 export function decodeBase64Audio(b64: string): Uint8Array {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
-
-export function toAudioBytes(result: unknown): Uint8Array | null {
-  if (result instanceof Uint8Array) return result;
-  if (result instanceof ArrayBuffer) return new Uint8Array(result);
-  if (
-    result &&
-    typeof result === "object" &&
-    "audio" in result &&
-    typeof (result as { audio: unknown }).audio === "string"
-  ) {
-    return decodeBase64Audio((result as { audio: string }).audio);
-  }
-  return null;
-}

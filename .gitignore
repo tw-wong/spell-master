@@ -44,3 +44,4 @@ example
 
 # Cloudflare Worker
 .wrangler/
+.dev.vars

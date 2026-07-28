@@ -10,8 +10,10 @@ describe("buildTtsUrl", () => {
     expect(url).toContain("lang=en");
   });
 
-  it("passes non-en langs through", () => {
-    expect(buildTtsUrl("你好", "zh")).toContain("lang=zh");
+  it("passes non-en langs through and encodes non-ASCII text", () => {
+    const url = buildTtsUrl("你好", "zh");
+    expect(url).toContain("lang=zh");
+    expect(url).toContain("text=%E4%BD%A0%E5%A5%BD");
   });
 });
 

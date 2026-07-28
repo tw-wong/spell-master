@@ -65,4 +65,33 @@ describe("createAudioController", () => {
     jest.advanceTimersByTime(5000);
     expect(statuses).toEqual(["loading", "playing"]); // no late idle
   });
+
+  it("ignores a stale in-flight request that resolves after a newer one", async () => {
+    const statuses: AudioStatus[] = [];
+    let resolveFirst!: (o: "api") => void;
+    const speakFn = jest
+      .fn()
+      .mockImplementationOnce(() => new Promise<"api">((r) => { resolveFirst = r; }))
+      .mockImplementationOnce(async () => "api");
+    const c = createAudioController((s) => statuses.push(s), speakFn);
+
+    const first = c.request("first"); // loading (id 1); speakFn stays pending
+    const second = c.request("second"); // loading (id 2); resolves -> playing
+    await second;
+    resolveFirst("api"); // the stale first request resolves late — must be ignored
+    await first;
+
+    expect(statuses).toEqual(["loading", "loading", "playing"]); // first never emits "playing"
+    expect(speakFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("goes to error when speak rejects", async () => {
+    const statuses: AudioStatus[] = [];
+    const speakFn = jest.fn(async () => {
+      throw new Error("boom");
+    });
+    const c = createAudioController((s) => statuses.push(s), speakFn);
+    await c.request("hi");
+    expect(statuses).toEqual(["loading", "error"]);
+  });
 });

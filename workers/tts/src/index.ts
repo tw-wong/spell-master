@@ -1,10 +1,10 @@
-import { validateParams, toAudioBytes } from "./tts";
+import { validateParams, buildSynthesisRequest, decodeBase64Audio } from "./tts";
 
 export interface Env {
-  AI: Ai;
+  GCP_TTS_KEY: string;
 }
 
-const MODEL = "@cf/myshell-ai/melotts";
+const GOOGLE_TTS_URL = "https://texttospeech.googleapis.com/v1/text:synthesize";
 
 function jsonError(status: number, error: string): Response {
   return new Response(JSON.stringify({ error }), {
@@ -14,7 +14,7 @@ function jsonError(status: number, error: string): Response {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (request.method !== "GET") return jsonError(405, "Method not allowed");
 
     const url = new URL(request.url);
@@ -27,25 +27,44 @@ export default {
     const params = validateParams(url.searchParams.get("text"), url.searchParams.get("lang"));
     if (!params.ok) return jsonError(400, params.error);
 
+    const cache = caches.default;
+    const cacheKey = new Request(url.toString());
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+
+    let gres: Response;
     try {
-      const result = await env.AI.run(MODEL, {
-        prompt: params.text,
-        lang: params.lang,
-      });
-
-      const audio = toAudioBytes(result);
-      if (!audio) {
-        console.error("TTS model returned no audio", result);
-        return jsonError(502, "TTS generation failed");
-      }
-
-      // melotts returns WAV (RIFF/PCM) audio, not MP3.
-      return new Response(audio, {
-        headers: { "Content-Type": "audio/wav" },
+      gres = await fetch(`${GOOGLE_TTS_URL}?key=${env.GCP_TTS_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildSynthesisRequest(params.text, params.lang)),
+        signal: AbortSignal.timeout(10_000),
       });
     } catch (err) {
-      console.error("TTS model invocation failed", err);
-      return jsonError(502, "TTS generation failed");
+      console.error("Google TTS request failed", err);
+      return jsonError(502, "TTS upstream error");
     }
+
+    if (!gres.ok) {
+      console.error("Google TTS error", gres.status, await gres.text());
+      return jsonError(502, "TTS upstream error");
+    }
+
+    const { audioContent } = await gres.json<{ audioContent?: string }>();
+    if (!audioContent) {
+      console.error("Google TTS returned no audioContent");
+      return jsonError(502, "TTS upstream error");
+    }
+
+    const response = new Response(decodeBase64Audio(audioContent), {
+      headers: {
+        "Content-Type": "audio/mpeg",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "Access-Control-Allow-Origin": "*",
+      },
+    });
+
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
   },
-};
+} satisfies ExportedHandler<Env>;

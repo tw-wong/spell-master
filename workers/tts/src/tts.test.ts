@@ -1,17 +1,30 @@
 import { describe, it, expect } from "vitest";
-import { validateParams, decodeBase64Audio, toAudioBytes, MAX_TEXT_LENGTH } from "./tts";
+import {
+  validateParams,
+  buildSynthesisRequest,
+  decodeBase64Audio,
+  VOICES,
+  MAX_TEXT_LENGTH,
+  SPEAKING_RATE,
+} from "./tts";
 
 describe("validateParams", () => {
   it("accepts text and defaults lang to en", () => {
-    expect(validateParams("Thursday", null)).toEqual({ ok: true, text: "Thursday", lang: "en" });
+    expect(validateParams("beautiful", null)).toEqual({ ok: true, text: "beautiful", lang: "en" });
   });
 
   it("trims surrounding whitespace", () => {
-    expect(validateParams("  Thursday  ", "en")).toEqual({ ok: true, text: "Thursday", lang: "en" });
+    expect(validateParams("  beautiful  ", "en")).toEqual({ ok: true, text: "beautiful", lang: "en" });
   });
 
-  it("rejects missing text", () => {
-    expect(validateParams(null, "en")).toEqual({ ok: false, error: "Missing required parameter: text" });
+  it("accepts each supported language", () => {
+    for (const lang of Object.keys(VOICES)) {
+      expect(validateParams("hi", lang)).toEqual({ ok: true, text: "hi", lang });
+    }
+  });
+
+  it("rejects missing text with the combined message", () => {
+    expect(validateParams(null, "en")).toEqual({ ok: false, error: "text is required, max 200 chars" });
   });
 
   it("rejects whitespace-only text", () => {
@@ -22,16 +35,36 @@ describe("validateParams", () => {
     expect(validateParams("a".repeat(MAX_TEXT_LENGTH), "en").ok).toBe(true);
   });
 
-  it("rejects text over the limit", () => {
-    const res = validateParams("a".repeat(MAX_TEXT_LENGTH + 1), "en");
-    expect(res.ok).toBe(false);
-    expect(res.ok === false && res.error).toMatch(/200/);
+  it("rejects over-limit text with the same combined message", () => {
+    expect(validateParams("a".repeat(MAX_TEXT_LENGTH + 1), "en")).toEqual({
+      ok: false,
+      error: "text is required, max 200 chars",
+    });
   });
 
-  it("rejects an unsupported lang", () => {
-    const res = validateParams("Thursday", "fr");
-    expect(res.ok).toBe(false);
-    expect(res.ok === false && res.error).toMatch(/fr/);
+  it("rejects an unsupported lang listing the allowed set", () => {
+    expect(validateParams("hi", "jp")).toEqual({
+      ok: false,
+      error: "lang must be one of: en, zh, ms",
+    });
+  });
+});
+
+describe("buildSynthesisRequest", () => {
+  it("maps each lang to its Google voice with MP3 + 0.85 rate", () => {
+    expect(buildSynthesisRequest("beautiful", "en")).toEqual({
+      input: { text: "beautiful" },
+      voice: { languageCode: "en-US", name: "en-US-Neural2-C" },
+      audioConfig: { audioEncoding: "MP3", speakingRate: SPEAKING_RATE },
+    });
+    expect(buildSynthesisRequest("你好", "zh").voice).toEqual({
+      languageCode: "cmn-CN",
+      name: "cmn-CN-Wavenet-A",
+    });
+    expect(buildSynthesisRequest("selamat", "ms").voice).toEqual({
+      languageCode: "ms-MY",
+      name: "ms-MY-Wavenet-A",
+    });
   });
 });
 
@@ -44,50 +77,7 @@ describe("decodeBase64Audio", () => {
 
   it("round-trips high bytes outside the ASCII range", () => {
     const original = [0x00, 0x7f, 0x80, 0xff];
-    const b64 = btoa(String.fromCharCode(...original));
-    const bytes = decodeBase64Audio(b64);
+    const bytes = decodeBase64Audio(btoa(String.fromCharCode(...original)));
     expect(Array.from(bytes)).toEqual(original);
-  });
-});
-
-describe("toAudioBytes", () => {
-  it("returns a Uint8Array as-is", () => {
-    const input = new Uint8Array([0x00, 0x7f, 0x80, 0xff]);
-    const result = toAudioBytes(input);
-    expect(result).toBe(input);
-    expect(Array.from(result ?? [])).toEqual([0x00, 0x7f, 0x80, 0xff]);
-  });
-
-  it("wraps an ArrayBuffer in a Uint8Array", () => {
-    const buf = new Uint8Array([0x01, 0x02, 0x03]).buffer;
-    const result = toAudioBytes(buf);
-    expect(result).toBeInstanceOf(Uint8Array);
-    expect(Array.from(result ?? [])).toEqual([0x01, 0x02, 0x03]);
-  });
-
-  it("base64-decodes an object with a string audio property", () => {
-    const original = "ID3-fake-mp3";
-    const result = toAudioBytes({ audio: btoa(original) });
-    expect(Array.from(result ?? [])).toEqual(Array.from(original, (c) => c.charCodeAt(0)));
-  });
-
-  it("returns null for null", () => {
-    expect(toAudioBytes(null)).toBeNull();
-  });
-
-  it("returns null for undefined", () => {
-    expect(toAudioBytes(undefined)).toBeNull();
-  });
-
-  it("returns null for an object with a non-string audio property", () => {
-    expect(toAudioBytes({ audio: 123 })).toBeNull();
-  });
-
-  it("returns null for a plain string", () => {
-    expect(toAudioBytes("audio-data")).toBeNull();
-  });
-
-  it("returns null for a number", () => {
-    expect(toAudioBytes(42)).toBeNull();
   });
 });

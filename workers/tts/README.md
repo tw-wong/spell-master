@@ -24,8 +24,15 @@ and sent with `Access-Control-Allow-Origin: *`.
 
 The Worker reads a Google Cloud API key from `GCP_TTS_KEY`.
 
-- **Production:** set once as a Wrangler secret — `npx wrangler secret put GCP_TTS_KEY`.
-- **Local:** put it in `workers/tts/.dev.vars` (gitignored). Copy the template:
+All commands below run from the `workers/tts` directory:
+
+```bash
+cd workers/tts
+```
+
+- **Production:** set once as a Wrangler secret (run `npx wrangler login` first if you
+  haven't) — `npx wrangler secret put GCP_TTS_KEY`.
+- **Local:** put it in `.dev.vars` (gitignored). Copy the template:
   ```bash
   cp .dev.vars.example .dev.vars   # then edit in your real key
   ```
@@ -38,6 +45,7 @@ HTTP-referrer restriction** (referrer limits block server-side `?key=` calls).
 Google TTS is a plain HTTPS call, so `--remote` is **not** required:
 
 ```bash
+cd workers/tts        # if not already there
 npm install
 npm run dev            # wrangler dev
 ```

@@ -48,6 +48,19 @@ describe("validateParams", () => {
       error: "lang must be one of: en, zh, ms",
     });
   });
+
+  it("rejects inherited object keys as lang", () => {
+    for (const bad of ["constructor", "toString", "hasOwnProperty"]) {
+      expect(validateParams("hi", bad)).toEqual({
+        ok: false,
+        error: "lang must be one of: en, zh, ms",
+      });
+    }
+  });
+
+  it("uses a 0.85 speaking rate", () => {
+    expect(SPEAKING_RATE).toBe(0.85);
+  });
 });
 
 describe("buildSynthesisRequest", () => {

@@ -17,7 +17,7 @@ export function validateParams(text: string | null, lang: string | null): Valida
     return { ok: false, error: `text is required, max ${MAX_TEXT_LENGTH} chars` };
   }
   const cleanLang = (lang ?? "").trim() || "en";
-  if (!(cleanLang in VOICES)) {
+  if (!Object.hasOwn(VOICES, cleanLang)) {
     return { ok: false, error: `lang must be one of: ${Object.keys(VOICES).join(", ")}` };
   }
   return { ok: true, text: cleanText, lang: cleanLang };

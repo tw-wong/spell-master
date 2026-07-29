@@ -1,7 +1,7 @@
 export type RawWord = { text: string; pinyin?: string; sentence?: string; difficulty?: "easy" | "medium" | "hard" };
 export type RawDictation = { text: string; focus?: string };
 export type RawWeek = { week: number; title?: string; words?: RawWord[]; dictation?: RawDictation[] };
-export type RawLanguage = { id: string; label?: string; native: string; locale?: string; weeks: RawWeek[] };
+export type RawLanguage = { id: string; label?: string; native: string; locale?: string; weekLabel?: string; weeks: RawWeek[] };
 export type RawSpellingData = { version: number; year?: number; startDate?: string; languages: RawLanguage[] };
 
 export const DATA_URL =

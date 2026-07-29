@@ -8,6 +8,7 @@
       "label": "English",
       "native": "English",
       "locale": "en-GB",
+      "weekLabel": "Week {n}",
       "weeks": [
         {
           "week": 1,
@@ -582,10 +583,10 @@
       "label": "Chinese",
       "native": "中文",
       "locale": "zh-CN",
+      "weekLabel": "第 {n} 周",
       "weeks": [
         {
           "week": 10,
-          "title": "水果和食物",
           "words": [
             {
               "text": "苹果",
@@ -615,7 +616,6 @@
         },
         {
           "week": 11,
-          "title": "动物朋友",
           "words": [
             {
               "text": "老虎",
@@ -657,7 +657,6 @@
         },
         {
           "week": 12,
-          "title": "学校生活",
           "words": [
             {
               "text": "同学",
@@ -703,7 +702,6 @@
         },
         {
           "week": 13,
-          "title": "天气",
           "words": [
             {
               "text": "晴天",
@@ -738,10 +736,10 @@
       "label": "Malay",
       "native": "Melayu",
       "locale": "ms-MY",
+      "weekLabel": "Minggu {n}",
       "weeks": [
         {
           "week": 10,
-          "title": "Buah-buahan",
           "words": [
             {
               "text": "rambutan",
@@ -767,7 +765,6 @@
         },
         {
           "week": 11,
-          "title": "Haiwan di hutan",
           "words": [
             {
               "text": "harimau",
@@ -804,7 +801,6 @@
         },
         {
           "week": 12,
-          "title": "Di sekolah",
           "words": [
             {
               "text": "sekolah",
@@ -845,7 +841,6 @@
         },
         {
           "week": 13,
-          "title": "Cuaca",
           "words": [
             {
               "text": "hujan",

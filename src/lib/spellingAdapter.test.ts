@@ -1,4 +1,4 @@
-import { adaptWeek, adaptDictation, deriveCurrentWeek, adaptSpellingData } from "./spellingAdapter";
+import { adaptWeek, adaptDictation, deriveCurrentWeek, adaptSpellingData, formatWeekLabel } from "./spellingAdapter";
 
 test("adaptWeek maps text->word and title->theme", () => {
   const w = adaptWeek({ week: 3, title: "Hobbies", words: [{ text: "football" }, { text: "play piano", difficulty: "easy" }] });
@@ -10,6 +10,18 @@ test("adaptWeek maps text->word and title->theme", () => {
 
 test("adaptWeek falls back theme to 'Week N' when no title", () => {
   expect(adaptWeek({ week: 7 }).theme).toBe("Week 7");
+});
+
+test("formatWeekLabel localizes the no-title fallback via a {n} template", () => {
+  expect(formatWeekLabel("Week {n}", 30)).toBe("Week 30");
+  expect(formatWeekLabel("第 {n} 周", 30)).toBe("第 30 周");
+  expect(formatWeekLabel("Minggu {n}", 30)).toBe("Minggu 30");
+  expect(formatWeekLabel(undefined, 7)).toBe("Week 7"); // default when no template
+});
+
+test("adaptWeek uses the language's weekLabel template, but a title still wins", () => {
+  expect(adaptWeek({ week: 12 }, "第 {n} 周").theme).toBe("第 12 周");
+  expect(adaptWeek({ week: 12, title: "学校生活" }, "第 {n} 周").theme).toBe("学校生活");
 });
 
 test("adaptWeek yields empty words when none", () => {

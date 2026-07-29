@@ -1,10 +1,14 @@
 import type { Week, Word, DictationSentence, LangMeta } from "@/data/words";
 import type { RawSpellingData, RawWeek, RawLanguage } from "@/lib/dataSource";
 
-export function adaptWeek(raw: RawWeek): Week {
+export function formatWeekLabel(template: string | undefined, n: number): string {
+  return template ? template.replace("{n}", String(n)) : `Week ${n}`;
+}
+
+export function adaptWeek(raw: RawWeek, weekLabel?: string): Week {
   return {
     week: raw.week,
-    theme: raw.title ?? `Week ${raw.week}`,
+    theme: raw.title ?? formatWeekLabel(weekLabel, raw.week),
     words: (raw.words ?? []).map((w): Word => ({ word: w.text, sentence: w.sentence, difficulty: w.difficulty, pinyin: w.pinyin })),
   };
 }
@@ -33,7 +37,7 @@ export function adaptSpellingData(raw: RawSpellingData, today: Date = new Date()
   const dictationByLangWeek: Record<string, Record<number, DictationSentence[]>> = {};
   const allWeekNumbers = new Set<number>();
   for (const lang of raw.languages) {
-    weeksByLang[lang.id] = lang.weeks.map(adaptWeek);
+    weeksByLang[lang.id] = lang.weeks.map((w) => adaptWeek(w, lang.weekLabel));
     const byWeek: Record<number, DictationSentence[]> = {};
     for (const w of lang.weeks) {
       byWeek[w.week] = adaptDictation(w);

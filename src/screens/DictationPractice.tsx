@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
@@ -5,8 +6,10 @@ import { Card } from "@/components/Card";
 import { Badge } from "@/components/Badge";
 import { Icon } from "@/components/Icon";
 import { IconButton } from "@/components/IconButton";
+import { ListenButton } from "@/components/ListenButton";
 import { TopBar } from "./TopBar";
 import { useSession } from "@/state/SessionContext";
+import { useAudio } from "@/hooks/useAudio";
 import { getDictation } from "@/data/words";
 import { tokens } from "@/lib/dictation";
 import { speak } from "@/lib/speech";
@@ -18,6 +21,13 @@ export function DictationPractice() {
   const sentences = getDictation(weekNumber);
   const item = sentences[dictationIndex];
   const last = sentences.length - 1;
+  const sentence = useAudio();
+
+  // Reset the listen-button feedback when navigating to a different sentence.
+  useEffect(() => {
+    sentence.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dictationIndex]);
 
   return (
     <Screen>
@@ -33,10 +43,8 @@ export function DictationPractice() {
 
         <Text style={styles.lead}>Listen, then tap any word to hear it</Text>
 
-        <IconButton tone="brand" size="lg" label="Listen to the sentence" onPress={() => speak(item.text)}
-          style={{ width: 104, height: 104, marginVertical: 4 }}>
-          <Icon name="volume-2" size={46} color="#fff" />
-        </IconButton>
+        <ListenButton status={sentence.status} label="Listen to the sentence" size={104}
+          onPress={() => sentence.request(item.text)} />
 
         <Card tone="paper" elevation="sm" style={{ width: "100%" }}>
           <View style={styles.sentence}>

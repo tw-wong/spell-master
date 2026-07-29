@@ -1,13 +1,17 @@
-import { Pressable, Text, View, StyleSheet } from "react-native";
+import { useEffect } from "react";
+import { Text, View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/Card";
 import { Badge } from "@/components/Badge";
 import { Icon } from "@/components/Icon";
 import { IconButton } from "@/components/IconButton";
+import { ListenButton } from "@/components/ListenButton";
+import { PlayChip } from "@/components/PlayChip";
+import { AudioStatusText } from "@/components/AudioStatusText";
+import { useAudio } from "@/hooks/useAudio";
 import { TopBar } from "./TopBar";
 import { useSession } from "@/state/SessionContext";
-import { speak } from "@/lib/speech";
 import { theme } from "@/theme/tokens";
 
 export function PracticeScreen() {
@@ -15,6 +19,15 @@ export function PracticeScreen() {
   const { week, index, setIndex } = useSession();
   const item = week.words[index];
   const last = week.words.length - 1;
+  const word = useAudio();
+  const sentence = useAudio();
+
+  // Reset the audio feedback when navigating to a different word.
+  useEffect(() => {
+    word.reset();
+    sentence.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
 
   return (
     <Screen>
@@ -23,17 +36,14 @@ export function PracticeScreen() {
 
       <View style={styles.body}>
         <Badge tone="brand">Word {index + 1} of {week.words.length}</Badge>
-        <Text style={styles.hint}>Tap to hear it</Text>
-        <IconButton tone="brand" size="lg" label={`Listen to ${item.word}`} onPress={() => speak(item.word)}
-          style={{ width: 120, height: 120, marginVertical: 8 }}>
-          <Icon name="volume-2" size={52} color="#fff" />
-        </IconButton>
+        <AudioStatusText status={word.status} />
+        <ListenButton status={word.status} label={`Listen to ${item.word}`}
+          onPress={() => word.request(item.word)} />
         <Text style={styles.word}>{item.word}</Text>
         {item.sentence ? (
           <Card tone="tint" pad="md" elevation="none" style={styles.sentence}>
-            <Pressable onPress={() => speak(item.sentence!)} accessibilityLabel="Hear the sentence" style={styles.playBtn}>
-              <Icon name="play" size={20} color={theme.color.brand} />
-            </Pressable>
+            <PlayChip status={sentence.status} label="Hear the sentence"
+              onPress={() => sentence.request(item.sentence!)} />
             <Text style={styles.sentenceText}>{item.sentence}</Text>
           </Card>
         ) : null}
@@ -59,10 +69,8 @@ export function PracticeScreen() {
 
 const styles = StyleSheet.create({
   body: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, gap: 8 },
-  hint: { fontFamily: theme.font.body.bold, fontSize: 15, color: theme.color.textMuted, marginTop: 6 },
   word: { fontFamily: theme.font.display.bold, fontSize: theme.text.word, color: theme.color.textStrong, letterSpacing: theme.tracking.word, textAlign: "center" },
   sentence: { marginTop: 14, width: "100%", flexDirection: "row", alignItems: "center", gap: 12 },
-  playBtn: { width: 40, height: 40, borderRadius: 999, backgroundColor: "#E7DEFF", alignItems: "center", justifyContent: "center" },
   sentenceText: { flex: 1, fontFamily: theme.font.body.semibold, fontSize: 15, color: theme.color.textBody },
   nav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 12, paddingBottom: 30 },
 });

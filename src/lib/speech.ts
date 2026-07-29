@@ -73,18 +73,21 @@ function stopCurrent(): void {
 
 // --- native fallback (preserves the prior behavior) ---
 
-function nativeSpeak(text: string, rate: number, lang: string): void {
+function nativeSpeak(text: string, rate: number, lang: string): boolean {
   try {
     Speech.stop();
     Speech.speak(text, { language: nativeLocale(lang), rate, pitch: 1.05 });
+    return true;
   } catch {
-    // TTS is best-effort; never throw into the UI.
+    return false;
   }
 }
 
 // --- public API ---
 
-export async function speak(text: string, rate = 0.85, lang = "en"): Promise<void> {
+export type SpeakOutcome = "api" | "native" | "failed";
+
+export async function speak(text: string, rate = 0.85, lang = "en"): Promise<SpeakOutcome> {
   stopCurrent();
   try {
     const uri = await fetchTtsFile(text, lang);
@@ -98,7 +101,8 @@ export async function speak(text: string, rate = 0.85, lang = "en"): Promise<voi
     player.setPlaybackRate(toPlaybackRate(rate));
     player.play();
     currentPlayer = player;
+    return "api";
   } catch {
-    nativeSpeak(text, rate, lang);
+    return nativeSpeak(text, rate, lang) ? "native" : "failed";
   }
 }

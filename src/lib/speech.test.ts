@@ -132,3 +132,27 @@ describe("speak — fallback", () => {
     });
   });
 });
+
+describe("speak — outcome", () => {
+  it("returns 'api' when the Worker audio plays", async () => {
+    (global as unknown as { fetch: jest.Mock }).fetch = jest.fn(async () => okResponse());
+    expect(await speak("beautiful")).toBe("api");
+  });
+
+  it("returns 'native' when the API fails but native speech succeeds", async () => {
+    (global as unknown as { fetch: jest.Mock }).fetch = jest.fn(async () => {
+      throw new Error("network down");
+    });
+    expect(await speak("beautiful")).toBe("native");
+  });
+
+  it("returns 'failed' when both the API and native speech fail", async () => {
+    (global as unknown as { fetch: jest.Mock }).fetch = jest.fn(async () => {
+      throw new Error("network down");
+    });
+    (Speech.speak as jest.Mock).mockImplementationOnce(() => {
+      throw new Error("no tts engine");
+    });
+    expect(await speak("beautiful")).toBe("failed");
+  });
+});

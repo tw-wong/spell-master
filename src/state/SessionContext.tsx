@@ -1,9 +1,16 @@
 import React, { createContext, useContext, useMemo, useState, useCallback } from "react";
-import { currentWeekNumber, getWeek, getDictation, Week } from "@/data/words";
+import {
+  currentWeekNumber, getWeek, getDictation, weeks as storeWeeks,
+  setLanguage as storeSetLanguage, getLanguages, getDefaultLanguage,
+  Week, LangMeta,
+} from "@/data/words";
 import { Status } from "@/lib/score";
 import { DictationStatus, DictationDetail } from "@/lib/dictation";
 
 type Session = {
+  language: string;
+  languages: LangMeta[];
+  setLanguage: (id: string) => void;
   weekNumber: number;
   week: Week;
   setWeekNumber: (n: number) => void;
@@ -23,8 +30,11 @@ type Session = {
 const Ctx = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const [language, setLanguageState] = useState(getDefaultLanguage());
+  const languages = useMemo(() => getLanguages(), []);
   const [weekNumber, setWeekNumberRaw] = useState(currentWeekNumber);
-  const week = useMemo(() => getWeek(weekNumber), [weekNumber]);
+  // `language` in the deps so the selected week re-derives when the language switches.
+  const week = useMemo(() => getWeek(weekNumber), [weekNumber, language]);
 
   const [statuses, setStatuses] = useState<Status[]>(() => week.words.map(() => null));
   const [index, setIndex] = useState(0);
@@ -44,7 +54,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setDictationIndex(0);
   }, [weekNumber]);
 
-  const setWeekNumber = useCallback((n: number) => {
+  const applyWeek = useCallback((n: number) => {
     setWeekNumberRaw(n);
     setStatuses(getWeek(n).words.map(() => null));
     setIndex(0);
@@ -54,8 +64,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setDictationIndex(0);
   }, []);
 
+  const setWeekNumber = useCallback((n: number) => applyWeek(n), [applyWeek]);
+
+  const setLanguage = useCallback((id: string) => {
+    storeSetLanguage(id);               // store now reflects the new language
+    setLanguageState(id);
+    // Keep the current week if the new language has it; otherwise fall to its first week.
+    const wn = storeWeeks.some((w) => w.week === weekNumber) ? weekNumber : (storeWeeks[0]?.week ?? weekNumber);
+    applyWeek(wn);
+  }, [weekNumber, applyWeek]);
+
   const value = useMemo(
     () => ({
+      language, languages, setLanguage,
       weekNumber, week, setWeekNumber,
       statuses, setStatuses, index, setIndex,
       dictationIndex, setDictationIndex,
@@ -63,7 +84,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       dictationDetails, setDictationDetails,
       resetDictation,
     }),
-    [weekNumber, week, setWeekNumber, statuses, index, dictationIndex, dictationStatuses, dictationDetails, resetDictation],
+    [language, languages, setLanguage, weekNumber, week, setWeekNumber, statuses, index, dictationIndex, dictationStatuses, dictationDetails, resetDictation],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -18,7 +18,7 @@ export function DictationTest() {
   const router = useRouter();
   const {
     weekNumber, dictationIndex, setDictationIndex,
-    dictationStatuses, setDictationStatuses, setDictationDetails,
+    dictationStatuses, setDictationStatuses, setDictationDetails, language,
   } = useSession();
   const sentences = getDictation(weekNumber);
   const item = sentences[dictationIndex];
@@ -63,13 +63,13 @@ export function DictationTest() {
         <ProgressDots statuses={dictationStatuses.map((s, i) => (i === dictationIndex ? "current" : s ?? "upcoming")) as ("current" | "correct" | "wrong" | "upcoming")[]} />
 
         <View style={styles.listenRow}>
-          <IconButton tone="brand" size="md" label="Hear the sentence" onPress={() => speak(target)}>
+          <IconButton tone="brand" size="md" label="Hear the sentence" onPress={() => speak(target, 0.85, language)}>
             <Icon name="volume-2" size={28} color="#fff" />
           </IconButton>
-          <Text style={styles.linkBtn} onPress={() => speak(target)}>
+          <Text style={styles.linkBtn} onPress={() => speak(target, 0.85, language)}>
             <Icon name="rotate-ccw" size={15} color={theme.color.textMuted} /> Again
           </Text>
-          <Text style={styles.linkBtn} onPress={() => speak(target, 0.55)}>
+          <Text style={styles.linkBtn} onPress={() => speak(target, 0.55, language)}>
             <Icon name="snail" size={17} color={theme.color.textMuted} /> Slower
           </Text>
         </View>

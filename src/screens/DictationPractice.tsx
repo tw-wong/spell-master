@@ -17,7 +17,7 @@ import { theme } from "@/theme/tokens";
 
 export function DictationPractice() {
   const router = useRouter();
-  const { weekNumber, dictationIndex, setDictationIndex } = useSession();
+  const { weekNumber, dictationIndex, setDictationIndex, language } = useSession();
   const sentences = getDictation(weekNumber);
   const item = sentences[dictationIndex];
   const last = sentences.length - 1;
@@ -44,12 +44,12 @@ export function DictationPractice() {
         <Text style={styles.lead}>Listen, then tap any word to hear it</Text>
 
         <ListenButton status={sentence.status} label="Listen to the sentence" size={104}
-          onPress={() => sentence.request(item.text)} />
+          onPress={() => sentence.request(item.text, undefined, language)} />
 
         <Card tone="paper" elevation="sm" style={{ width: "100%" }}>
           <View style={styles.sentence}>
             {tokens(item.text).map((w, i) => (
-              <Pressable key={i} onPress={() => speak(w.replace(/[^A-Za-z']/g, ""))}
+              <Pressable key={i} onPress={() => speak(w.replace(/[^A-Za-z']/g, ""), 0.85, language)}
                 style={({ pressed }) => [styles.wordChip, pressed && { backgroundColor: theme.color.tint }]}>
                 <Text style={styles.word}>{w}</Text>
               </Pressable>
@@ -58,11 +58,11 @@ export function DictationPractice() {
         </Card>
 
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable onPress={() => speak(item.text)} style={styles.pill}>
+          <Pressable onPress={() => speak(item.text, 0.85, language)} style={styles.pill}>
             <Icon name="rotate-ccw" size={17} color={theme.color.brand} />
             <Text style={styles.pillText}>Play again</Text>
           </Pressable>
-          <Pressable onPress={() => speak(item.text, 0.55)} style={styles.pill}>
+          <Pressable onPress={() => speak(item.text, 0.55, language)} style={styles.pill}>
             <Icon name="snail" size={18} color={theme.color.brand} />
             <Text style={styles.pillText}>Slower</Text>
           </Pressable>

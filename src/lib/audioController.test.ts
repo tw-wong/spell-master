@@ -94,4 +94,12 @@ describe("createAudioController", () => {
     await c.request("hi");
     expect(statuses).toEqual(["loading", "error"]);
   });
+
+  it("passes the language through to speak", async () => {
+    const statuses: AudioStatus[] = [];
+    const speakFn = jest.fn(async () => "api" as const);
+    const c = createAudioController((s) => statuses.push(s), speakFn);
+    await c.request("你好", 0.85, "zh");
+    expect(speakFn).toHaveBeenCalledWith("你好", 0.85, "zh");
+  });
 });

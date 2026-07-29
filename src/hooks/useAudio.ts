@@ -9,8 +9,8 @@ export function useAudio() {
   }
   useEffect(() => () => ref.current?.dispose(), []);
 
-  const request = (text: string, rate?: number) => {
-    void ref.current!.request(text, rate);
+  const request = (text: string, rate?: number, lang?: string) => {
+    void ref.current!.request(text, rate, lang);
   };
   const reset = () => {
     ref.current!.dispose();

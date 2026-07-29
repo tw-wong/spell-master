@@ -16,7 +16,7 @@ import { theme } from "@/theme/tokens";
 
 export function PracticeScreen() {
   const router = useRouter();
-  const { week, index, setIndex } = useSession();
+  const { week, index, setIndex, language } = useSession();
   const item = week.words[index];
   const last = week.words.length - 1;
   const word = useAudio();
@@ -38,12 +38,12 @@ export function PracticeScreen() {
         <Badge tone="brand">Word {index + 1} of {week.words.length}</Badge>
         <AudioStatusText status={word.status} />
         <ListenButton status={word.status} label={`Listen to ${item.word}`}
-          onPress={() => word.request(item.word)} />
+          onPress={() => word.request(item.word, undefined, language)} />
         <Text style={styles.word}>{item.word}</Text>
         {item.sentence ? (
           <Card tone="tint" pad="md" elevation="none" style={styles.sentence}>
             <PlayChip status={sentence.status} label="Hear the sentence"
-              onPress={() => sentence.request(item.sentence!)} />
+              onPress={() => sentence.request(item.sentence!, undefined, language)} />
             <Text style={styles.sentenceText}>{item.sentence}</Text>
           </Card>
         ) : null}

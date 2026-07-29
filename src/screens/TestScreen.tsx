@@ -17,7 +17,7 @@ import { theme } from "@/theme/tokens";
 
 export function TestScreen() {
   const router = useRouter();
-  const { week, index, setIndex, statuses, setStatuses } = useSession();
+  const { week, index, setIndex, statuses, setStatuses, language } = useSession();
   const target = week.words[index].word;
   const last = week.words.length - 1;
 
@@ -74,10 +74,10 @@ export function TestScreen() {
         <ProgressDots statuses={dotStatuses} />
 
         <View style={styles.listenRow}>
-          <IconButton tone="brand" size="md" label="Hear the word" onPress={() => speak(target)}>
+          <IconButton tone="brand" size="md" label="Hear the word" onPress={() => speak(target, 0.85, language)}>
             <Icon name="volume-2" size={28} color="#fff" />
           </IconButton>
-          <Pressable onPress={() => speak(target)} style={styles.playAgain}>
+          <Pressable onPress={() => speak(target, 0.85, language)} style={styles.playAgain}>
             <Icon name="rotate-ccw" size={16} color={theme.color.textMuted} />
             <Text style={styles.playAgainText}>Play again</Text>
           </Pressable>

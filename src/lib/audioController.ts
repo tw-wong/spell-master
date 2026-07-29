@@ -8,7 +8,7 @@ export function playingWindowMs(text: string): number {
 
 export function createAudioController(
   onStatus: (status: AudioStatus) => void,
-  speakFn: (text: string, rate?: number) => Promise<SpeakOutcome> = speak,
+  speakFn: (text: string, rate?: number, lang?: string) => Promise<SpeakOutcome> = speak,
 ) {
   let reqId = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -20,11 +20,11 @@ export function createAudioController(
     }
   };
 
-  function request(text: string, rate = 0.85): Promise<void> {
+  function request(text: string, rate = 0.85, lang = "en"): Promise<void> {
     clearTimer();
     const id = ++reqId;
     onStatus("loading");
-    return speakFn(text, rate)
+    return speakFn(text, rate, lang)
       .then((outcome) => {
         if (id !== reqId) return;
         if (outcome === "failed") {

@@ -1,26 +1,53 @@
 export type Difficulty = "easy" | "medium" | "hard";
-export type Word = { word: string; sentence?: string; difficulty?: Difficulty };
+export type Word = { word: string; sentence?: string; difficulty?: Difficulty; pinyin?: string };
 export type Week = { week: number; theme: string; words: Word[] };
 export type DictationSentence = { text: string; focus?: string };
+export type LangMeta = { id: string; label: string; native: string; locale: string };
 
 import { adaptSpellingData } from "@/lib/spellingAdapter";
 import type { RawSpellingData } from "@/lib/dataSource";
 
-// Populated by setSpellingData() before any screen renders (DataProvider gate).
+let weeksByLang: Record<string, Week[]> = {};
+let dictationByLangWeek: Record<string, Record<number, DictationSentence[]>> = {};
+let languagesMeta: LangMeta[] = [];
+let currentLanguage = "en";
+
+// Live bindings reflect the CURRENTLY selected language (kept in sync by SessionContext).
 export let weeks: Week[] = [];
 export let currentWeekNumber = 1;
-let dictationByWeek: Record<number, DictationSentence[]> = {};
 
-export function setSpellingData(raw: RawSpellingData, today?: Date): void {
-  const adapted = adaptSpellingData(raw, today);
-  weeks = adapted.weeks;
-  dictationByWeek = adapted.dictationByWeek;
-  currentWeekNumber = adapted.currentWeekNumber;
+function refresh(): void {
+  weeks = weeksByLang[currentLanguage] ?? [];
 }
 
+export function setSpellingData(raw: RawSpellingData, today?: Date): void {
+  const a = adaptSpellingData(raw, today);
+  weeksByLang = a.weeksByLang;
+  dictationByLangWeek = a.dictationByLangWeek;
+  languagesMeta = a.languages;
+  currentWeekNumber = a.currentWeekNumber;
+  currentLanguage = a.languages[0]?.id ?? "en";
+  refresh();
+}
+
+export function setLanguage(id: string): void {
+  if (weeksByLang[id]) currentLanguage = id;
+  refresh();
+}
+
+export const getLanguages = (): LangMeta[] => languagesMeta;
+export const getDefaultLanguage = (): string => languagesMeta[0]?.id ?? "en";
+export const getCurrentLanguage = (): string => currentLanguage;
+
 export const getWeek = (n: number): Week =>
-  weeks.find((w) => w.week === n) ?? weeks[0] ?? { week: n, theme: `Week ${n}`, words: [] };
+  (weeksByLang[currentLanguage] ?? []).find((w) => w.week === n) ??
+  (weeksByLang[currentLanguage] ?? [])[0] ?? { week: n, theme: `Week ${n}`, words: [] };
 export const getCurrentWeek = (): Week => getWeek(currentWeekNumber);
-export const getDictation = (n: number): DictationSentence[] => dictationByWeek[n] ?? [];
-export const hasDictation = (n: number): boolean => (dictationByWeek[n]?.length ?? 0) > 0;
-export const dictationCount = (n: number): number => dictationByWeek[n]?.length ?? 0;
+export const getDictation = (n: number): DictationSentence[] => dictationByLangWeek[currentLanguage]?.[n] ?? [];
+export const hasDictation = (n: number): boolean => (dictationByLangWeek[currentLanguage]?.[n]?.length ?? 0) > 0;
+export const dictationCount = (n: number): number => dictationByLangWeek[currentLanguage]?.[n]?.length ?? 0;
+export const wordCount = (n: number): number => getWeek(n).words.length;
+
+// For screens (Home tabs) that need every language's count at once:
+export const wordCountFor = (lang: string, n: number): number =>
+  (weeksByLang[lang] ?? []).find((w) => w.week === n)?.words.length ?? 0;

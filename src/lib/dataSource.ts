@@ -1,7 +1,8 @@
-export type RawWord = { text: string; sentence?: string; difficulty?: "easy" | "medium" | "hard" };
+export type RawWord = { text: string; pinyin?: string; sentence?: string; difficulty?: "easy" | "medium" | "hard" };
 export type RawDictation = { text: string; focus?: string };
 export type RawWeek = { week: number; title?: string; words?: RawWord[]; dictation?: RawDictation[] };
-export type RawSpellingData = { version: number; year?: number; startDate?: string; weeks: RawWeek[] };
+export type RawLanguage = { id: string; label?: string; native: string; locale?: string; weeks: RawWeek[] };
+export type RawSpellingData = { version: number; year?: number; startDate?: string; languages: RawLanguage[] };
 
 export const DATA_URL =
   process.env.EXPO_PUBLIC_SPELLING_DATA_URL ??
@@ -15,8 +16,8 @@ export async function fetchSpellingData(url: string = DATA_URL): Promise<RawSpel
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
-  if (!json || !Array.isArray(json.weeks) || json.weeks.length === 0) {
-    throw new Error("Invalid data: missing weeks");
+  if (!json || !Array.isArray(json.languages) || json.languages.length === 0) {
+    throw new Error("Invalid data: missing languages");
   }
   return json as RawSpellingData;
 }

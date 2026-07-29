@@ -29,13 +29,26 @@ test("deriveCurrentWeek: startDate math + clamp to range", () => {
   expect(deriveCurrentWeek(undefined, nums, new Date())).toBe(1); // no startDate -> first
 });
 
-test("adaptSpellingData assembles weeks + dictationByWeek + currentWeekNumber", () => {
-  const raw = { version: 1, startDate: "2026-01-05", weeks: [
-    { week: 1, words: [{ text: "a" }] },
-    { week: 2, dictation: [{ text: "Hi." }] },
-  ]};
+test("adaptWeek carries pinyin when present", () => {
+  const w = adaptWeek({ week: 12, words: [{ text: "同学", pinyin: "tóng xué" }] });
+  expect(w.words[0]).toEqual({ word: "同学", sentence: undefined, difficulty: undefined, pinyin: "tóng xué" });
+});
+
+test("adaptSpellingData assembles per-language weeks + dictation + languages + currentWeekNumber", () => {
+  const raw = { version: 2, startDate: "2026-01-05", languages: [
+    { id: "en", native: "English", weeks: [
+      { week: 1, words: [{ text: "a" }] },
+      { week: 2, dictation: [{ text: "Hi." }] },
+    ] },
+    { id: "zh", native: "中文", weeks: [
+      { week: 1, title: "问候", words: [{ text: "你好", pinyin: "nǐ hǎo" }] },
+    ] },
+  ] };
   const out = adaptSpellingData(raw, new Date("2026-01-05T00:00:00Z"));
-  expect(out.weeks.map((w) => w.week)).toEqual([1, 2]);
-  expect(out.dictationByWeek[2][0].text).toBe("Hi.");
+  expect(out.languages.map((l) => l.id)).toEqual(["en", "zh"]);
+  expect(out.weeksByLang.en.map((w) => w.week)).toEqual([1, 2]);
+  expect(out.weeksByLang.zh[0].theme).toBe("问候");
+  expect(out.weeksByLang.zh[0].words[0].pinyin).toBe("nǐ hǎo");
+  expect(out.dictationByLangWeek.en[2][0].text).toBe("Hi.");
   expect(out.currentWeekNumber).toBe(1);
 });

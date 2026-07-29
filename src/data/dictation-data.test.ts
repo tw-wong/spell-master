@@ -1,11 +1,11 @@
 import { setSpellingData, getDictation, hasDictation, dictationCount } from "./words";
 import type { RawSpellingData } from "@/lib/dataSource";
 
-const SAMPLE: RawSpellingData = { version: 1, weeks: [
+const SAMPLE: RawSpellingData = { version: 2, languages: [{ id: "en", native: "English", weeks: [
   { week: 10, words: [{ text: "through" }] },
   { week: 11, words: [{ text: "knight" }], dictation: [{ text: "The knight climbed the hill." }, { text: "Please listen." }] },
   { week: 18, dictation: [{ text: "On Tuesday, I go swimming." }] },
-] };
+] }] };
 
 beforeEach(() => setSpellingData(SAMPLE));
 

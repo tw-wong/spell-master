@@ -46,13 +46,16 @@ test("switching language updates the session week — and switching back reverts
   act(() => api.setLanguage("zh"));
   expect(api.language).toBe("zh");
   expect(words()).toEqual(["你好"]); // clamped to zh's week 10
+  expect(api.week.theme).toBe("第 10 周"); // theme localizes to zh
 
-  // The regression: switching back to English must show English content again.
+  // The regression: switching back to English must show English content (and theme) again.
   act(() => api.setLanguage("en"));
   expect(api.language).toBe("en");
   expect(words()).toEqual(["football"]); // en week 10
+  expect(api.week.theme).toBe("Hobbies"); // NOT the stale "第 10 周"
 
   // And once more to zh, to be sure it toggles reliably.
   act(() => api.setLanguage("zh"));
   expect(words()).toEqual(["你好"]);
+  expect(api.week.theme).toBe("第 10 周");
 });

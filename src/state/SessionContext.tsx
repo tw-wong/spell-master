@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, useState, useCallback } from "react";
 import {
-  currentWeekNumber, getWeek, getDictation,
+  currentWeekNumber, getWeekFor, getDictationFor,
   setLanguage as storeSetLanguage, getLanguages, getDefaultLanguage,
   Week, LangMeta,
 } from "@/data/words";
@@ -33,48 +33,46 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState(getDefaultLanguage());
   const languages = useMemo(() => getLanguages(), []);
   const [weekNumber, setWeekNumberRaw] = useState(currentWeekNumber);
-  // Derived directly each render so it always reflects the CURRENT language + week
-  // (getWeek reads the store's current language). `language` is a dep of the value
-  // memo below, so a language switch re-renders and re-derives this. Deliberately not
-  // memoised on [weekNumber] alone — that would go stale when only the language changes.
-  const week = getWeek(weekNumber);
+  // Derived from the `language` STATE (the same source that drives the language pills),
+  // via a language-keyed lookup — so the shown week can never disagree with the selected
+  // language, regardless of the store's mutable current-language.
+  const week = getWeekFor(language, weekNumber);
 
   const [statuses, setStatuses] = useState<Status[]>(() => week.words.map(() => null));
   const [index, setIndex] = useState(0);
 
   const [dictationIndex, setDictationIndex] = useState(0);
   const [dictationStatuses, setDictationStatuses] = useState<DictationStatus[]>(
-    () => getDictation(weekNumber).map(() => null),
+    () => getDictationFor(language, weekNumber).map(() => null),
   );
   const [dictationDetails, setDictationDetails] = useState<(DictationDetail | null)[]>(
-    () => getDictation(weekNumber).map(() => null),
+    () => getDictationFor(language, weekNumber).map(() => null),
   );
 
   const resetDictation = useCallback(() => {
-    const d = getDictation(weekNumber);
+    const d = getDictationFor(language, weekNumber);
     setDictationStatuses(d.map(() => null));
     setDictationDetails(d.map(() => null));
     setDictationIndex(0);
-  }, [weekNumber]);
+  }, [language, weekNumber]);
 
-  const applyWeek = useCallback((n: number) => {
+  const applyWeek = useCallback((n: number, lang: string) => {
     setWeekNumberRaw(n);
-    setStatuses(getWeek(n).words.map(() => null));
+    setStatuses(getWeekFor(lang, n).words.map(() => null));
     setIndex(0);
-    const d = getDictation(n);
+    const d = getDictationFor(lang, n);
     setDictationStatuses(d.map(() => null));
     setDictationDetails(d.map(() => null));
     setDictationIndex(0);
   }, []);
 
-  const setWeekNumber = useCallback((n: number) => applyWeek(n), [applyWeek]);
+  const setWeekNumber = useCallback((n: number) => applyWeek(n, language), [applyWeek, language]);
 
   const setLanguage = useCallback((id: string) => {
-    storeSetLanguage(id);               // store now reflects the new language
+    storeSetLanguage(id);               // keep the store's current language in sync for single-arg getter callers
     setLanguageState(id);
-    // getWeek reads the new current language: it returns the same week if the language
-    // has it, otherwise falls back to that language's first week — so .week is the clamp.
-    applyWeek(getWeek(weekNumber).week);
+    // Clamp within the NEW language: keep the week if present, else its first week.
+    applyWeek(getWeekFor(id, weekNumber).week, id);
   }, [weekNumber, applyWeek]);
 
   const value = useMemo(

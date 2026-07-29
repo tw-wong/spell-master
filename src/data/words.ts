@@ -48,6 +48,16 @@ export const hasDictation = (n: number): boolean => (dictationByLangWeek[current
 export const dictationCount = (n: number): number => dictationByLangWeek[currentLanguage]?.[n]?.length ?? 0;
 export const wordCount = (n: number): number => getWeek(n).words.length;
 
-// For screens (Home tabs) that need every language's count at once:
+// Language-keyed lookups: derive from an explicit language rather than the module's
+// current one, so a caller holding its own language state (SessionContext) is never
+// out of sync with the store's mutable currentLanguage.
+export const getWeekFor = (lang: string, n: number): Week =>
+  (weeksByLang[lang] ?? []).find((w) => w.week === n) ??
+  (weeksByLang[lang] ?? [])[0] ?? { week: n, theme: `Week ${n}`, words: [] };
+export const getDictationFor = (lang: string, n: number): DictationSentence[] =>
+  dictationByLangWeek[lang]?.[n] ?? [];
+
+// For screens (Home tabs) that need every language's count at once. Returns 0 for a
+// week the language doesn't have (unlike getWeekFor, which falls back to the first week).
 export const wordCountFor = (lang: string, n: number): number =>
   (weeksByLang[lang] ?? []).find((w) => w.week === n)?.words.length ?? 0;

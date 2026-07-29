@@ -49,7 +49,7 @@ export function DictationPractice() {
         <Card tone="paper" elevation="sm" style={{ width: "100%" }}>
           <View style={styles.sentence}>
             {tokens(item.text).map((w, i) => (
-              <Pressable key={i} onPress={() => speak(w.replace(/[^A-Za-z']/g, ""), 0.85, language)}
+              <Pressable key={i} onPress={() => speak(w.replace(/[^\p{L}']/gu, ""), 0.85, language)}
                 style={({ pressed }) => [styles.wordChip, pressed && { backgroundColor: theme.color.tint }]}>
                 <Text style={styles.word}>{w}</Text>
               </Pressable>

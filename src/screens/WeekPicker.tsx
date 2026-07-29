@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/Card";
 import { Icon } from "@/components/Icon";
+import { LanguageTabs } from "@/components/LanguageTabs";
 import { useSession } from "@/state/SessionContext";
 import { weeks, currentWeekNumber, hasDictation, dictationCount } from "@/data/words";
 import { theme } from "@/theme/tokens";
@@ -23,7 +24,7 @@ function Chip({ bg, fg, icon, label, a11yLabel }: { bg: string; fg: string; icon
 
 export function WeekPicker() {
   const router = useRouter();
-  const { weekNumber, setWeekNumber } = useSession();
+  const { weekNumber, setWeekNumber, language, languages, setLanguage } = useSession();
   const select = (w: number) => { setWeekNumber(w); router.replace("/home"); };
 
   return (
@@ -36,7 +37,9 @@ export function WeekPicker() {
       </View>
       <Text style={styles.subtitle}>Catch up on a missed week or look ahead.</Text>
 
-      <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 12 }}>
+      <LanguageTabs langs={languages} value={language} onChange={setLanguage} compact />
+
+      <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 12, paddingTop: 12 }}>
         {weeks.map((w) => {
           const isCurrent = w.week === currentWeekNumber;
           const isSelected = w.week === weekNumber;

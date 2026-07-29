@@ -7,14 +7,16 @@ import { Button } from "@/components/Button";
 import { Badge } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
 import { Icon } from "@/components/Icon";
+import { LanguageTabs } from "@/components/LanguageTabs";
 import { useSession } from "@/state/SessionContext";
 import { scoreWeek } from "@/lib/score";
-import { hasDictation, dictationCount } from "@/data/words";
+import { hasDictation, dictationCount, wordCountFor } from "@/data/words";
 import { theme } from "@/theme/tokens";
 
 export function HomeScreen() {
   const router = useRouter();
-  const { week, statuses } = useSession();
+  const { week, statuses, language, languages, setLanguage, weekNumber } = useSession();
+  const counts = Object.fromEntries(languages.map((l) => [l.id, wordCountFor(l.id, weekNumber)]));
   const { correct, total } = scoreWeek(statuses);
   const hasWords = week.words.length > 0;
   const dict = hasDictation(week.week);
@@ -26,6 +28,9 @@ export function HomeScreen() {
         <Text style={styles.brand}>Spell Master</Text>
       </View>
       <Text style={styles.hello}>Hello! Ready to practise?</Text>
+
+      <Text style={styles.chooseLabel}>CHOOSE A LANGUAGE</Text>
+      <LanguageTabs langs={languages} value={language} onChange={setLanguage} counts={counts} />
 
       <Card tone="brand" elevation="lg" style={{ marginTop: 16 }}>
         <View style={styles.cardTop}>
@@ -92,6 +97,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
   brand: { fontFamily: theme.font.display.bold, fontSize: 24, color: theme.color.textStrong },
   hello: { fontFamily: theme.font.body.bold, fontSize: 16, color: theme.color.textMuted },
+  chooseLabel: { fontFamily: theme.font.body.black, fontSize: 12, letterSpacing: 1, color: theme.color.textMuted, marginTop: 16, marginBottom: 8 },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
   weekChip: {
     flexDirection: "row", alignItems: "center", gap: 4,

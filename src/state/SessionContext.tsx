@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, useState, useCallback } from "react";
 import {
-  currentWeekNumber, getWeek, getDictation, weeks as storeWeeks,
+  currentWeekNumber, getWeek, getDictation,
   setLanguage as storeSetLanguage, getLanguages, getDefaultLanguage,
   Week, LangMeta,
 } from "@/data/words";
@@ -33,8 +33,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState(getDefaultLanguage());
   const languages = useMemo(() => getLanguages(), []);
   const [weekNumber, setWeekNumberRaw] = useState(currentWeekNumber);
-  // `language` in the deps so the selected week re-derives when the language switches.
-  const week = useMemo(() => getWeek(weekNumber), [weekNumber, language]);
+  // Derived directly each render so it always reflects the CURRENT language + week
+  // (getWeek reads the store's current language). `language` is a dep of the value
+  // memo below, so a language switch re-renders and re-derives this. Deliberately not
+  // memoised on [weekNumber] alone — that would go stale when only the language changes.
+  const week = getWeek(weekNumber);
 
   const [statuses, setStatuses] = useState<Status[]>(() => week.words.map(() => null));
   const [index, setIndex] = useState(0);
@@ -69,9 +72,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const setLanguage = useCallback((id: string) => {
     storeSetLanguage(id);               // store now reflects the new language
     setLanguageState(id);
-    // Keep the current week if the new language has it; otherwise fall to its first week.
-    const wn = storeWeeks.some((w) => w.week === weekNumber) ? weekNumber : (storeWeeks[0]?.week ?? weekNumber);
-    applyWeek(wn);
+    // getWeek reads the new current language: it returns the same week if the language
+    // has it, otherwise falls back to that language's first week — so .week is the clamp.
+    applyWeek(getWeek(weekNumber).week);
   }, [weekNumber, applyWeek]);
 
   const value = useMemo(
